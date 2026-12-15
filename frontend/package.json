@@ -60,5 +60,15 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "@angular/cli": {
+      "tar": "^8.0.2",
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "beasties": {
+      "css-what": "^8.1.0"
+    }
   }
 }
