@@ -56,15 +56,25 @@
     "typescript": "~5.9.2",
     "vitest": "^4.1.12"
   },
-  "//overrides": "Nur fuer Sicherheitsluecken, die kein Update des Elternpakets schliesst. Die Eltern sind Teile von @angular/cli 21 bzw. @angular/build 21 (tar, glob, minimatch, css-what ueber node-gyp, pacote, cacache, ignore-walk, @tufjs/models, beasties, css-select); npm audit nennt als Behebung @angular/cli 22.3.1, also einen Major-Sprung. Entfernen, sobald auf Angular 22 aktualisiert ist (dann ziehen die Eltern die gepatchten Versionen selbst).",
+  "//overrides": "Nur fuer Sicherheitsluecken, die kein Update des Elternpakets schliesst. Die Eltern sind Teile von @angular/cli 21 bzw. @angular/build 21 (tar, glob, minimatch, css-what ueber node-gyp, pacote, cacache, ignore-walk, @tufjs/models, beasties, css-select); npm audit nennt als Behebung @angular/cli 22.3.1, also einen Major-Sprung. Entfernen, sobald auf Angular 22 aktualisiert ist (dann ziehen die Eltern die gepatchten Versionen selbst). semver (GHSA-rfgr-cjwv-66j6): @angular/cli und @angular/build 21 pinnen exakt 7.7.4, gepatcht ist 7.8.6; @babel/core und @babel/helper-compilation-targets haben noch 6.3.1, gepatcht ist 6.3.2. Die semver-Eintraege entfallen, sobald die Eltern selbst gepatchte Versionen verlangen (npm ls semver).",
   "overrides": {
     "@angular/cli": {
       "tar": "^8.0.2",
       "glob": "^14.0.6",
-      "minimatch": "^11.0.8"
+      "minimatch": "^11.0.8",
+      "semver": "7.8.6"
     },
     "beasties": {
       "css-what": "^8.1.0"
+    },
+    "@angular/build": {
+      "semver": "7.8.6"
+    },
+    "@babel/core": {
+      "semver": "6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "6.3.2"
     }
   }
 }
