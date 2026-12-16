@@ -648,7 +648,7 @@ This catches issues early, before they compound across phases.
 **Test authoring phase (agents_available only):** After all implementation phases are committed, launch `test_coding_agents` to write tests for the new code. One runs per scope touched:
 
 - Backend files changed → `be-test-coder` writes Playwright API tests under `backend/src/test/`
-- Frontend files changed → `fe-test-coder` writes Jasmine specs colocated with sources
+- Frontend files changed → `fe-test-coder` writes Vitest specs colocated with sources
 
 Model: default `sonnet`. `haiku` only for genuinely mechanical, spelled-out test edits. `opus` needs a named trigger — same triggers as Step 8.1 implementation slices: cross-cutting, unknown-cause, architecture, security.
 

@@ -38,7 +38,7 @@ cd backend && npx tsx --watch src/index.ts         # Backend only (with hot relo
 cd frontend && npx ng serve --port 7200 --proxy-config proxy.conf.json  # Frontend only
 cd frontend && npx ng build                        # Frontend build check
 cd backend && npm test                             # Backend Playwright API tests
-cd frontend && npx ng test --watch=false            # Frontend Jasmine/Karma unit tests
+cd frontend && npx ng test --watch=false            # Frontend Vitest unit tests
 ```
 
 **Prerequisites:** Node.js 20.19+ (checked by `start.sh`).
@@ -69,7 +69,7 @@ cd frontend && npx ng test --watch=false            # Frontend Jasmine/Karma uni
 - **DI**: `private service = inject(Service)`, not constructor injection.
 - **Control flow**: `@if`/`@for`/`@switch` blocks only, never `*ngIf`/`*ngFor`. `@for` requires `track`.
 - **Pagination**: NgbPagination is 1-indexed, backend is 0-indexed. Convert with `this.currentPage - 1` in service calls.
-- **Testing**: Jasmine/Karma unit tests colocated with sources (`*.spec.ts`). Run with `cd frontend && npx ng test --watch=false`.
+- **Testing**: Vitest unit tests (Angular `unit-test` builder, jsdom) colocated with sources (`*.spec.ts`). Run with `cd frontend && npx ng test --watch=false`.
 
 ## Adding a New Entity
 

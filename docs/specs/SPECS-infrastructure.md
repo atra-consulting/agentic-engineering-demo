@@ -124,7 +124,7 @@ Dev dependencies:
 | @angular/build | ^21.2.1 | Vite-based builder |
 | @angular/compiler-cli | ^21.2.1 | Template compilation |
 | typescript | ~5.9.2 | TypeScript compiler |
-| karma + jasmine | various | Unit test runner |
+| vitest + jsdom | various | Unit test runner (Angular `unit-test` builder) |
 
 ## Database
 

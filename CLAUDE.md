@@ -26,9 +26,9 @@ configuration belongs in this file.
 | be-test-coder | Write Playwright API tests for the backend | test-coding |
 | be-test-reviewer | Review backend Playwright tests | test-review |
 | be-test-runner | Execute backend Playwright suite, report pass/fail | test-runner |
-| fe-test-coder | Write Jasmine/Karma unit tests for the frontend | test-coding |
-| fe-test-reviewer | Review frontend Jasmine/Karma tests | test-review |
-| fe-test-runner | Execute frontend Karma suite, report pass/fail | test-runner |
+| fe-test-coder | Write Vitest unit tests for the frontend | test-coding |
+| fe-test-reviewer | Review frontend Vitest tests | test-review |
+| fe-test-runner | Execute frontend Vitest suite, report pass/fail | test-runner |
 | python-coder | Cross-platform Python scripts and data analysis (tooling, not app code) | coding |
 | python-reviewer | Review Python for correctness, portability, and external-data handling | review |
 | shell-coder | Cross-platform shell scripts (macOS / Linux / WSL) | coding |
@@ -54,5 +54,5 @@ Each subagent in `.claude/agents/` has a `## Specifications` reading list naming
 | [`SPECS-database.md`](docs/specs/SPECS-database.md) | Entities, schema, columns, enums, foreign keys, migrations | db-coder, db-reviewer |
 | [`SPECS-frontend.md`](docs/specs/SPECS-frontend.md) | Angular architecture, routing, auth, guards, models, services, components | fe-coder, fe-reviewer |
 | [`SPECS-ui.md`](docs/specs/SPECS-ui.md) | Styling, design system, AG Grid, layout & shared components | ui-designer, ui-reviewer |
-| [`SPECS-testing.md`](docs/specs/SPECS-testing.md) | Playwright backend API tests, Jasmine/Karma frontend unit tests | be-test-*, fe-test-* |
+| [`SPECS-testing.md`](docs/specs/SPECS-testing.md) | Playwright backend API tests, Vitest frontend unit tests | be-test-*, fe-test-* |
 | [`SPECS-infrastructure.md`](docs/specs/SPECS-infrastructure.md) | Build, config, DB engine, startup, project structure | admin |
