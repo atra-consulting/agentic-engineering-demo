@@ -1,9 +1,17 @@
-import { TestBed } from '@angular/core/testing';
-import { ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { flushMicrotasks } from '../../../../testing/flush-microtasks';
 import { of, throwError } from 'rxjs';
 import { CronDashboardComponent } from './cron-dashboard.component';
 import { CronService } from '../../../core/services/cron.service';
-import { CronJob, CronRun, CronRunStatus, CronTrigger, CronJobLastRun } from '../../../core/models/cron.model';
+import {
+  CronJob,
+  CronRun,
+  CronRunStatus,
+  CronTrigger,
+  CronJobLastRun,
+} from '../../../core/models/cron.model';
 import { Page } from '../../../core/models/page.model';
 
 // ─── Test-data factories ────────────────────────────────────────────────────
@@ -23,10 +31,7 @@ const makeJob = (name = 'agent-tasks'): CronJob => ({
   lastRun: makeLastRun(),
 });
 
-const makeRun = (
-  id = 1,
-  overrides: Partial<CronRun> = {},
-): CronRun => ({
+const makeRun = (id = 1, overrides: Partial<CronRun> = {}): CronRun => ({
   id,
   job: 'agent-tasks',
   status: 'SUCCESS',
@@ -54,21 +59,19 @@ const EMPTY_PAGE: Page<CronRun> = makeRunsPage([]);
 
 // ─── Helper to set up TestBed with a mocked CronService ─────────────────────
 
-function setupTestBed(mockService: jasmine.SpyObj<CronService>): Promise<void> {
+function setupTestBed(mockService: MockedObject<CronService>): Promise<void> {
   return TestBed.configureTestingModule({
     imports: [CronDashboardComponent],
-    providers: [
-      { provide: CronService, useValue: mockService },
-    ],
+    providers: [{ provide: CronService, useValue: mockService }],
   }).compileComponents();
 }
 
-function makeMockService(): jasmine.SpyObj<CronService> {
-  return jasmine.createSpyObj<CronService>('CronService', [
-    'getJobs',
-    'getRuns',
-    'triggerNow',
-  ]);
+function makeMockService(): MockedObject<CronService> {
+  return mockObject({
+    getJobs: vi.fn().mockName('CronService.getJobs'),
+    getRuns: vi.fn().mockName('CronService.getRuns'),
+    triggerNow: vi.fn().mockName('CronService.triggerNow'),
+  });
 }
 
 // ─── Lifecycle / data loading ────────────────────────────────────────────────
@@ -76,12 +79,12 @@ function makeMockService(): jasmine.SpyObj<CronService> {
 describe('CronDashboardComponent — ngOnInit', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
   let component: CronDashboardComponent;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([makeJob()]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()])));
+    mockService.getJobs.mockReturnValue(of([makeJob()]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()])));
 
     await setupTestBed(mockService);
 
@@ -122,12 +125,12 @@ describe('CronDashboardComponent — ngOnInit', () => {
 describe('CronDashboardComponent — onPageChange()', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
   let component: CronDashboardComponent;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([makeJob()]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()])));
+    mockService.getJobs.mockReturnValue(of([makeJob()]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()])));
 
     await setupTestBed(mockService);
 
@@ -136,24 +139,24 @@ describe('CronDashboardComponent — onPageChange()', () => {
     fixture.detectChanges();
   });
 
-  it('onPageChange(2) updates currentPage to 2', fakeAsync(() => {
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()], 1)));
+  it('onPageChange(2) updates currentPage to 2', async () => {
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()], 1)));
 
     component.onPageChange(2);
-    tick();
+    await flushMicrotasks();
 
     expect(component.currentPage).toBe(2);
-  }));
+  });
 
-  it('onPageChange(2) calls getRuns with page 1 (1-indexed UI → 0-indexed API)', fakeAsync(() => {
-    mockService.getRuns.calls.reset();
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()], 1)));
+  it('onPageChange(2) calls getRuns with page 1 (1-indexed UI → 0-indexed API)', async () => {
+    mockService.getRuns.mockClear();
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()], 1)));
 
     component.onPageChange(2);
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.getRuns).toHaveBeenCalledWith(1, 20);
-  }));
+  });
 });
 
 // ─── runNow() ────────────────────────────────────────────────────────────────
@@ -161,12 +164,12 @@ describe('CronDashboardComponent — onPageChange()', () => {
 describe('CronDashboardComponent — runNow()', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
   let component: CronDashboardComponent;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([makeJob()]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()])));
+    mockService.getJobs.mockReturnValue(of([makeJob()]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()])));
 
     await setupTestBed(mockService);
 
@@ -175,69 +178,69 @@ describe('CronDashboardComponent — runNow()', () => {
     fixture.detectChanges();
   });
 
-  it('sets triggering to true while waiting and false on success', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(of(makeRun(42)));
+  it('sets triggering to true while waiting and false on success', async () => {
+    mockService.triggerNow.mockReturnValue(of(makeRun(42)));
 
     component.runNow();
     // triggering is set to true before the observable emits
     // after tick() it resolves synchronously
-    tick();
+    await flushMicrotasks();
 
-    expect(component.triggering).toBeFalse();
-  }));
+    expect(component.triggering).toBe(false);
+  });
 
-  it('calls triggerNow() when runNow() is invoked', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(of(makeRun(42)));
+  it('calls triggerNow() when runNow() is invoked', async () => {
+    mockService.triggerNow.mockReturnValue(of(makeRun(42)));
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.triggerNow).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('sets triggerMessage after successful trigger', fakeAsync(() => {
+  it('sets triggerMessage after successful trigger', async () => {
     const triggeredRun = makeRun(42, { status: 'RUNNING' });
-    mockService.triggerNow.and.returnValue(of(triggeredRun));
+    mockService.triggerNow.mockReturnValue(of(triggeredRun));
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
     fixture.detectChanges();
 
     expect(component.triggerMessage).toContain('42');
     expect(component.triggerMessage).toContain('RUNNING');
-  }));
+  });
 
-  it('reloads jobs after successful trigger', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(of(makeRun(42)));
-    mockService.getJobs.calls.reset();
-    mockService.getRuns.calls.reset();
+  it('reloads jobs after successful trigger', async () => {
+    mockService.triggerNow.mockReturnValue(of(makeRun(42)));
+    mockService.getJobs.mockClear();
+    mockService.getRuns.mockClear();
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.getJobs).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('reloads runs after successful trigger', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(of(makeRun(42)));
-    mockService.getJobs.calls.reset();
-    mockService.getRuns.calls.reset();
+  it('reloads runs after successful trigger', async () => {
+    mockService.triggerNow.mockReturnValue(of(makeRun(42)));
+    mockService.getJobs.mockClear();
+    mockService.getRuns.mockClear();
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.getRuns).toHaveBeenCalled();
-  }));
+  });
 
-  it('handles triggerNow() error gracefully: sets triggerMessage and clears triggering', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(throwError(() => new Error('Network error')));
+  it('handles triggerNow() error gracefully: sets triggerMessage and clears triggering', async () => {
+    mockService.triggerNow.mockReturnValue(throwError(() => new Error('Network error')));
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
 
-    expect(component.triggering).toBeFalse();
+    expect(component.triggering).toBe(false);
     expect(component.triggerMessage).toContain('Fehler');
-  }));
+  });
 });
 
 // ─── Pure helper methods ──────────────────────────────────────────────────────
@@ -247,8 +250,8 @@ describe('CronDashboardComponent — statusBadgeClass()', () => {
 
   beforeEach(async () => {
     const mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([]));
-    mockService.getRuns.and.returnValue(of(EMPTY_PAGE));
+    mockService.getJobs.mockReturnValue(of([]));
+    mockService.getRuns.mockReturnValue(of(EMPTY_PAGE));
 
     await setupTestBed(mockService);
 
@@ -279,8 +282,8 @@ describe('CronDashboardComponent — triggerBadgeClass()', () => {
 
   beforeEach(async () => {
     const mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([]));
-    mockService.getRuns.and.returnValue(of(EMPTY_PAGE));
+    mockService.getJobs.mockReturnValue(of([]));
+    mockService.getRuns.mockReturnValue(of(EMPTY_PAGE));
 
     await setupTestBed(mockService);
 
@@ -290,7 +293,9 @@ describe('CronDashboardComponent — triggerBadgeClass()', () => {
   });
 
   it('returns "badge bg-light text-dark border" for CRON trigger', () => {
-    expect(component.triggerBadgeClass('CRON' as CronTrigger)).toBe('badge bg-light text-dark border');
+    expect(component.triggerBadgeClass('CRON' as CronTrigger)).toBe(
+      'badge bg-light text-dark border',
+    );
   });
 
   it('returns "badge bg-info" for MANUAL trigger', () => {
@@ -303,8 +308,8 @@ describe('CronDashboardComponent — formatDuration()', () => {
 
   beforeEach(async () => {
     const mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([]));
-    mockService.getRuns.and.returnValue(of(EMPTY_PAGE));
+    mockService.getJobs.mockReturnValue(of([]));
+    mockService.getRuns.mockReturnValue(of(EMPTY_PAGE));
 
     await setupTestBed(mockService);
 
@@ -335,7 +340,7 @@ describe('CronDashboardComponent — formatDuration()', () => {
 describe('CronDashboardComponent — template rendering with jobs and runs', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
   let component: CronDashboardComponent;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   const job = makeJob('agent-tasks');
   const run = makeRun(7, {
@@ -347,8 +352,8 @@ describe('CronDashboardComponent — template rendering with jobs and runs', () 
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([job]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([run])));
+    mockService.getJobs.mockReturnValue(of([job]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([run])));
 
     await setupTestBed(mockService);
 
@@ -388,14 +393,14 @@ describe('CronDashboardComponent — template rendering with jobs and runs', () 
 
 describe('CronDashboardComponent — template rendering with no githubRunUrl', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   const runWithoutGhUrl = makeRun(3, { githubRunUrl: null });
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([makeJob()]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([runWithoutGhUrl])));
+    mockService.getJobs.mockReturnValue(of([makeJob()]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([runWithoutGhUrl])));
 
     await setupTestBed(mockService);
 
@@ -404,7 +409,8 @@ describe('CronDashboardComponent — template rendering with no githubRunUrl', (
   });
 
   it('renders "—" instead of an anchor when githubRunUrl is null', () => {
-    const anchor: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[target="_blank"]');
+    const anchor: HTMLAnchorElement | null =
+      fixture.nativeElement.querySelector('a[target="_blank"]');
     expect(anchor).toBeNull();
     const text: string = fixture.nativeElement.textContent;
     expect(text).toContain('—');
@@ -413,12 +419,12 @@ describe('CronDashboardComponent — template rendering with no githubRunUrl', (
 
 describe('CronDashboardComponent — empty states', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([]));
-    mockService.getRuns.and.returnValue(of(EMPTY_PAGE));
+    mockService.getJobs.mockReturnValue(of([]));
+    mockService.getRuns.mockReturnValue(of(EMPTY_PAGE));
 
     await setupTestBed(mockService);
 
@@ -440,12 +446,12 @@ describe('CronDashboardComponent — empty states', () => {
 describe('CronDashboardComponent — triggerMessage alert', () => {
   let fixture: ComponentFixture<CronDashboardComponent>;
   let component: CronDashboardComponent;
-  let mockService: jasmine.SpyObj<CronService>;
+  let mockService: MockedObject<CronService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getJobs.and.returnValue(of([makeJob()]));
-    mockService.getRuns.and.returnValue(of(makeRunsPage([makeRun()])));
+    mockService.getJobs.mockReturnValue(of([makeJob()]));
+    mockService.getRuns.mockReturnValue(of(makeRunsPage([makeRun()])));
 
     await setupTestBed(mockService);
 
@@ -454,17 +460,17 @@ describe('CronDashboardComponent — triggerMessage alert', () => {
     fixture.detectChanges();
   });
 
-  it('renders alert-info when triggerMessage is set', fakeAsync(() => {
-    mockService.triggerNow.and.returnValue(of(makeRun(42, { status: 'RUNNING' })));
+  it('renders alert-info when triggerMessage is set', async () => {
+    mockService.triggerNow.mockReturnValue(of(makeRun(42, { status: 'RUNNING' })));
 
     component.runNow();
-    tick();
+    await flushMicrotasks();
     fixture.detectChanges();
 
     const alert: HTMLElement = fixture.nativeElement.querySelector('.alert-info');
     expect(alert).toBeTruthy();
     expect(alert.textContent).toContain('42');
-  }));
+  });
 
   it('does not render the alert-info banner before any trigger is executed', () => {
     const alert: HTMLElement | null = fixture.nativeElement.querySelector('.alert-info');

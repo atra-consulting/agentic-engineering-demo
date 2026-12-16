@@ -103,29 +103,15 @@
           "builder": "@angular/build:extract-i18n"
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": ["zone.js", "zone.js/testing"],
+            "buildTarget": "frontend:build:development",
             "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "stylePreprocessorOptions": {
-              "sass": {
-                "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"]
-              }
-            },
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
-            "styles": ["src/styles.scss"]
+            "setupFiles": ["src/test-setup.ts"]
           },
           "configurations": {
             "ci": {
-              "watch": false,
-              "progress": false,
-              "browsers": "ChromeHeadlessNoSandbox"
+              "watch": false
             }
           }
         }

@@ -49,10 +49,7 @@ describe('CronService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(CronService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -87,9 +84,7 @@ describe('CronService', () => {
     it('fires GET to /api/cron/runs', () => {
       service.getRuns().subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/cron/runs' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/cron/runs' && r.method === 'GET');
       expect(req.request.method).toBe('GET');
       req.flush(makeRunsPage([]));
     });
@@ -107,7 +102,7 @@ describe('CronService', () => {
       service.getRuns(0, 20).subscribe();
 
       const req = httpMock.expectOne((r) => r.url === '/api/cron/runs');
-      expect(req.request.params.has('job')).toBeFalse();
+      expect(req.request.params.has('job')).toBe(false);
       req.flush(makeRunsPage([]));
     });
 

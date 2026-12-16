@@ -1,5 +1,7 @@
-import { TestBed } from '@angular/core/testing';
-import { ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { flushMicrotasks } from '../../../../testing/flush-microtasks';
 import { signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
@@ -55,33 +57,33 @@ const MOCK_SUMMARY: TicketSummary = {
 
 // ─── TestBed helpers ─────────────────────────────────────────────────────────
 
-function makeMockTicketService(): jasmine.SpyObj<TicketService> {
-  return jasmine.createSpyObj<TicketService>('TicketService', [
-    'getBoard',
-    'getSummary',
-    'getById',
-    'getAll',
-    'create',
-    'setStatus',
-    'setOwner',
-    'wontDo',
-    'addComment',
-  ]);
+function makeMockTicketService(): MockedObject<TicketService> {
+  return mockObject({
+    getBoard: vi.fn().mockName('TicketService.getBoard'),
+    getSummary: vi.fn().mockName('TicketService.getSummary'),
+    getById: vi.fn().mockName('TicketService.getById'),
+    getAll: vi.fn().mockName('TicketService.getAll'),
+    create: vi.fn().mockName('TicketService.create'),
+    setStatus: vi.fn().mockName('TicketService.setStatus'),
+    setOwner: vi.fn().mockName('TicketService.setOwner'),
+    wontDo: vi.fn().mockName('TicketService.wontDo'),
+    addComment: vi.fn().mockName('TicketService.addComment'),
+  });
 }
 
-function makeMockNotification(): jasmine.SpyObj<NotificationService> {
-  return jasmine.createSpyObj<NotificationService>('NotificationService', [
-    'success',
-    'error',
-    'info',
-    'warning',
-  ]);
+function makeMockNotification(): MockedObject<NotificationService> {
+  return mockObject({
+    success: vi.fn().mockName('NotificationService.success'),
+    error: vi.fn().mockName('NotificationService.error'),
+    info: vi.fn().mockName('NotificationService.info'),
+    warning: vi.fn().mockName('NotificationService.warning'),
+  });
 }
 
 // A minimal NgbModal stub: open() returns a promise-like result
 function makeModalStub(resolveResult: unknown = undefined): Partial<NgbModal> {
   return {
-    open: jasmine.createSpy('open').and.returnValue({
+    open: vi.fn().mockReturnValue({
       componentInstance: {},
       result: Promise.resolve(resolveResult),
     }),
@@ -110,9 +112,9 @@ const regularUser: BenutzerInfo = {
   permissions: [],
 };
 
-function makeMockAuthService(
-  user: BenutzerInfo | null = adminUser,
-): { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> } {
+function makeMockAuthService(user: BenutzerInfo | null = adminUser): {
+  currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+} {
   return { currentUser: signal(user) };
 }
 
@@ -121,9 +123,11 @@ function makeMockAuthService(
 // exercise the non-admin view pass an explicit `authService` mock built with
 // `makeMockAuthService(regularUser)`.
 async function setupTestBed(
-  mockService: jasmine.SpyObj<TicketService>,
-  notif?: jasmine.SpyObj<NotificationService>,
-  authService?: { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> },
+  mockService: MockedObject<TicketService>,
+  notif?: MockedObject<NotificationService>,
+  authService?: {
+    currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+  },
 ): Promise<void> {
   await TestBed.configureTestingModule({
     imports: [TicketBoardComponent],
@@ -142,12 +146,12 @@ async function setupTestBed(
 describe('TicketBoardComponent — board loading', () => {
   let fixture: ComponentFixture<TicketBoardComponent>;
   let component: TicketBoardComponent;
-  let mockService: jasmine.SpyObj<TicketService>;
+  let mockService: MockedObject<TicketService>;
 
   beforeEach(async () => {
     mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -168,7 +172,7 @@ describe('TicketBoardComponent — board loading', () => {
   });
 
   it('sets loading to false after board load', () => {
-    expect(component.loading).toBeFalse();
+    expect(component.loading).toBe(false);
   });
 
   it('populates the definition array from board.DEFINITION', () => {
@@ -205,8 +209,8 @@ describe('TicketBoardComponent — template rendering', () => {
 
   beforeEach(async () => {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -214,7 +218,9 @@ describe('TicketBoardComponent — template rendering', () => {
   });
 
   it('renders a "Definition" column header', () => {
-    const header: HTMLElement = fixture.nativeElement.querySelector('.column-definition .column-title');
+    const header: HTMLElement = fixture.nativeElement.querySelector(
+      '.column-definition .column-title',
+    );
     expect(header).toBeTruthy();
     expect(header.textContent).toContain('Definition');
   });
@@ -269,8 +275,8 @@ describe('TicketBoardComponent — ticket number on card', () => {
 
   beforeEach(async () => {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -278,7 +284,9 @@ describe('TicketBoardComponent — ticket number on card', () => {
   });
 
   it('renders "#0" as the ticket number in the Definition column', () => {
-    const numberEl: HTMLElement = fixture.nativeElement.querySelector('#list-DEFINITION .ticket-number');
+    const numberEl: HTMLElement = fixture.nativeElement.querySelector(
+      '#list-DEFINITION .ticket-number',
+    );
     expect(numberEl).toBeTruthy();
     expect(numberEl.textContent?.trim()).toBe('#0');
   });
@@ -290,13 +298,17 @@ describe('TicketBoardComponent — ticket number on card', () => {
   });
 
   it('renders "#3" as the ticket number in the In Arbeit (IN_PROGRESS) column', () => {
-    const numberEl: HTMLElement = fixture.nativeElement.querySelector('#list-IN_PROGRESS .ticket-number');
+    const numberEl: HTMLElement = fixture.nativeElement.querySelector(
+      '#list-IN_PROGRESS .ticket-number',
+    );
     expect(numberEl).toBeTruthy();
     expect(numberEl.textContent?.trim()).toBe('#3');
   });
 
   it('renders "#4" as the ticket number in the Wartet (ON_HOLD) column', () => {
-    const numberEl: HTMLElement = fixture.nativeElement.querySelector('#list-ON_HOLD .ticket-number');
+    const numberEl: HTMLElement = fixture.nativeElement.querySelector(
+      '#list-ON_HOLD .ticket-number',
+    );
     expect(numberEl).toBeTruthy();
     expect(numberEl.textContent?.trim()).toBe('#4');
   });
@@ -308,7 +320,9 @@ describe('TicketBoardComponent — ticket number on card', () => {
   });
 
   it('renders the ticket number as a descendant of .ticket-body-click, not a direct child of .ticket-card', () => {
-    const numberEl: HTMLElement = fixture.nativeElement.querySelector('#list-DEFINITION .ticket-number');
+    const numberEl: HTMLElement = fixture.nativeElement.querySelector(
+      '#list-DEFINITION .ticket-number',
+    );
     // Must be nested inside the clickable region...
     expect(numberEl.closest('.ticket-body-click')).toBeTruthy();
 
@@ -319,11 +333,12 @@ describe('TicketBoardComponent — ticket number on card', () => {
   });
 
   it('the .ticket-number element carries no tabindex and is neither a <button> nor an <a>', () => {
-    const numberEls: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.ticket-number');
+    const numberEls: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.ticket-number');
     // Mock board has 6 tickets total (ids 0–5) across the 5 columns.
     expect(numberEls.length).toBe(6);
     numberEls.forEach((el) => {
-      expect(el.hasAttribute('tabindex')).toBeFalse();
+      expect(el.hasAttribute('tabindex')).toBe(false);
       expect(el.tagName.toLowerCase()).not.toBe('button');
       expect(el.tagName.toLowerCase()).not.toBe('a');
     });
@@ -347,8 +362,8 @@ describe('TicketBoardComponent — card content still renders alongside the tick
     };
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(boardWithComments));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(boardWithComments));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -371,8 +386,8 @@ describe('TicketBoardComponent — loading state', () => {
   it('shows loading spinner while board request is pending', async () => {
     const mockService = makeMockTicketService();
     // Observable that never emits — loading stays true
-    mockService.getBoard.and.returnValue(new Observable(() => {}));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(new Observable(() => {}));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -386,8 +401,8 @@ describe('TicketBoardComponent — loading state', () => {
 describe('TicketBoardComponent — error state', () => {
   it('shows error message when getBoard() fails', async () => {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(throwError(() => new Error('HTTP 500')));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(throwError(() => new Error('HTTP 500')));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -403,17 +418,17 @@ describe('TicketBoardComponent — error state', () => {
 // Each test creates its own component (fresh board state) to avoid array mutation pollution.
 
 describe('TicketBoardComponent — onDrop() success path', () => {
-  let mockService: jasmine.SpyObj<TicketService>;
+  let mockService: MockedObject<TicketService>;
 
   beforeEach(async () => {
     mockService = makeMockTicketService();
-    mockService.getBoard.and.callFake(() => of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
-    mockService.setStatus.and.returnValue(of(makeTicket(1, { status: 'IN_PROGRESS' })));
+    mockService.getBoard.mockImplementation(() => of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
+    mockService.setStatus.mockReturnValue(of(makeTicket(1, { status: 'IN_PROGRESS' })));
     await setupTestBed(mockService);
   });
 
-  it('calls setStatus with the target status on a cross-column drop', fakeAsync(() => {
+  it('calls setStatus with the target status on a cross-column drop', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -429,12 +444,12 @@ describe('TicketBoardComponent — onDrop() success path', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.setStatus).toHaveBeenCalledWith(1, 'IN_PROGRESS');
-  }));
+  });
 
-  it('does nothing when the card is dropped in the same column (no HTTP call)', fakeAsync(() => {
+  it('does nothing when the card is dropped in the same column (no HTTP call)', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -452,18 +467,18 @@ describe('TicketBoardComponent — onDrop() success path', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'TODO');
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.setStatus).not.toHaveBeenCalled();
-  }));
+  });
 
-  it('refreshes summary after a successful drop', fakeAsync(() => {
+  it('refreshes summary after a successful drop', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     // Reset call count after ngOnInit
-    mockService.getSummary.calls.reset();
+    mockService.getSummary.mockClear();
 
     const ticket = component.todo[0];
     const dropEvent = {
@@ -475,18 +490,21 @@ describe('TicketBoardComponent — onDrop() success path', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.getSummary).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('moves the card to the target column optimistically before HTTP resolves', fakeAsync(() => {
+  it('moves the card to the target column optimistically before HTTP resolves', async () => {
     // Use a deferred observable to check the intermediate state
     let resolver: ((t: Ticket) => void) | undefined;
     const deferred$ = new Observable<Ticket>((obs) => {
-      resolver = (t) => { obs.next(t); obs.complete(); };
+      resolver = (t) => {
+        obs.next(t);
+        obs.complete();
+      };
     });
-    mockService.setStatus.and.returnValue(deferred$);
+    mockService.setStatus.mockReturnValue(deferred$);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
@@ -511,11 +529,11 @@ describe('TicketBoardComponent — onDrop() success path', () => {
 
     // Resolve to clean up subscription
     resolver!(makeTicket(1, { status: 'IN_PROGRESS' }));
-    tick();
-  }));
+    await flushMicrotasks();
+  });
 
-  it('sets solution to "DONE" on the moved card when dropping INTO the DONE column', fakeAsync(() => {
-    mockService.setStatus.and.returnValue(of(makeTicket(1, { status: 'DONE', solution: 'DONE' })));
+  it('sets solution to "DONE" on the moved card when dropping INTO the DONE column', async () => {
+    mockService.setStatus.mockReturnValue(of(makeTicket(1, { status: 'DONE', solution: 'DONE' })));
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
@@ -533,14 +551,14 @@ describe('TicketBoardComponent — onDrop() success path', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'DONE');
-    tick();
+    await flushMicrotasks();
 
     // After optimistic update the moved card in the done array has solution === 'DONE'
     expect(component.done[0].solution).toBe('DONE');
-  }));
+  });
 
-  it('sets solution to null on the moved card when dropping OUT of the DONE column', fakeAsync(() => {
-    mockService.setStatus.and.returnValue(of(makeTicket(5, { status: 'TODO', solution: null })));
+  it('sets solution to null on the moved card when dropping OUT of the DONE column', async () => {
+    mockService.setStatus.mockReturnValue(of(makeTicket(5, { status: 'TODO', solution: null })));
 
     // Build a board that has a DONE ticket to drag out
     const boardWithDone: TicketBoard = {
@@ -550,7 +568,7 @@ describe('TicketBoardComponent — onDrop() success path', () => {
       ON_HOLD: [],
       DONE: [makeTicket(5, { status: 'DONE', solution: 'DONE' })],
     };
-    mockService.getBoard.and.returnValue(of(boardWithDone));
+    mockService.getBoard.mockReturnValue(of(boardWithDone));
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
@@ -568,18 +586,18 @@ describe('TicketBoardComponent — onDrop() success path', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'TODO');
-    tick();
+    await flushMicrotasks();
 
     // After optimistic update the moved card in todo has solution === null
     expect(component.todo[0].solution).toBeNull();
-  }));
+  });
 });
 
 // ─── onDrop() — rollback on HTTP error ────────────────────────────────────────
 
 describe('TicketBoardComponent — onDrop() error rollback', () => {
-  let mockService: jasmine.SpyObj<TicketService>;
-  let mockNotification: jasmine.SpyObj<NotificationService>;
+  let mockService: MockedObject<TicketService>;
+  let mockNotification: MockedObject<NotificationService>;
 
   beforeEach(async () => {
     // Start from a known-clean slate — see afterEach below for why this matters.
@@ -587,9 +605,9 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
 
     mockService = makeMockTicketService();
     mockNotification = makeMockNotification();
-    mockService.getBoard.and.callFake(() => of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
-    mockService.setStatus.and.returnValue(throwError(() => new Error('Server error')));
+    mockService.getBoard.mockImplementation(() => of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
+    mockService.setStatus.mockReturnValue(throwError(() => new Error('Server error')));
 
     await TestBed.configureTestingModule({
       imports: [TicketBoardComponent],
@@ -609,7 +627,7 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     sessionStorage.removeItem('ticketBoard.recentOnly');
   });
 
-  it('rolls back the card to the source column when setStatus() fails', fakeAsync(() => {
+  it('rolls back the card to the source column when setStatus() fails', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -627,14 +645,14 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
     fixture.detectChanges();
 
     expect(component.todo.length).toBe(initialTodoLength);
     expect(component.inProgress.length).toBe(initialInProgressLength);
-  }));
+  });
 
-  it('restores the original status and solution on the rolled-back card', fakeAsync(() => {
+  it('restores the original status and solution on the rolled-back card', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -652,14 +670,14 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     // After rollback the ticket is back at index 0 in todo
     expect(component.todo[0].status).toBe(originalStatus);
     expect(component.todo[0].solution).toBe(originalSolution);
-  }));
+  });
 
-  it('sets dropError message after failed drop', fakeAsync(() => {
+  it('sets dropError message after failed drop', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -675,12 +693,12 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     expect(component.dropError).toContain('Fehler beim Verschieben');
-  }));
+  });
 
-  it('shows a notification error after failed drop', fakeAsync(() => {
+  it('shows a notification error after failed drop', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -696,12 +714,12 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     expect(mockNotification.error).toHaveBeenCalled();
-  }));
+  });
 
-  it('keeps the filtered view arrays consistent with the master arrays after a failed drop while recentOnly is active', fakeAsync(() => {
+  it('keeps the filtered view arrays consistent with the master arrays after a failed drop while recentOnly is active', async () => {
     const fixture = TestBed.createComponent(TicketBoardComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -718,7 +736,7 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
       t.createdAt = now;
     });
     component.toggleRecent();
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
 
     const ticket = component.todo[0];
     const dropEvent = {
@@ -730,12 +748,12 @@ describe('TicketBoardComponent — onDrop() error rollback', () => {
     } as unknown as CdkDragDrop<Ticket[]>;
 
     component.onDrop(dropEvent, 'IN_PROGRESS');
-    tick();
+    await flushMicrotasks();
 
     // After the rollback, the filtered view arrays must reflect the rolled-back master arrays.
     expect(component.viewTodo).toEqual(component.todo);
     expect(component.viewInProgress).toEqual(component.inProgress);
-  }));
+  });
 });
 
 // ─── Done column: solution badge ──────────────────────────────────────────────
@@ -756,8 +774,8 @@ describe('TicketBoardComponent — Done column solution badge', () => {
     };
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(boardWithDoneTickets));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(boardWithDoneTickets));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -805,8 +823,8 @@ describe('TicketBoardComponent — solution badge absent on non-Done cards', () 
     };
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(boardNoSolution));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(boardNoSolution));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -845,8 +863,8 @@ describe('TicketBoardComponent — owner badge helpers', () => {
 
   beforeEach(async () => {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -871,7 +889,7 @@ describe('TicketBoardComponent — owner badge helpers', () => {
   });
 
   it('todo column contains at least one AI-owned ticket', () => {
-    expect(component.todo.some((t) => t.owner === 'AI')).toBeTrue();
+    expect(component.todo.some((t) => t.owner === 'AI')).toBe(true);
   });
 });
 
@@ -882,8 +900,8 @@ describe('TicketBoardComponent — typeBadgeClass() and typeLabel()', () => {
 
   beforeEach(async () => {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -929,8 +947,8 @@ describe('TicketBoardComponent — recent-only toggle', () => {
     sessionStorage.removeItem('ticketBoard.recentOnly');
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     fixture = TestBed.createComponent(TicketBoardComponent);
@@ -945,7 +963,7 @@ describe('TicketBoardComponent — recent-only toggle', () => {
   });
 
   it('defaults recentOnly to false', () => {
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
   });
 
   it('populates the view arrays with the full arrays after loadBoard()', () => {
@@ -961,7 +979,7 @@ describe('TicketBoardComponent — recent-only toggle', () => {
       updatedAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
       createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
     });
-    expect(component.isRecent(ticket)).toBeTrue();
+    expect(component.isRecent(ticket)).toBe(true);
   });
 
   it('isRecent() returns false when both createdAt and updatedAt are 90 minutes ago', () => {
@@ -969,7 +987,7 @@ describe('TicketBoardComponent — recent-only toggle', () => {
       updatedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
       createdAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
     });
-    expect(component.isRecent(ticket)).toBeFalse();
+    expect(component.isRecent(ticket)).toBe(false);
   });
 
   it('toggleRecent() sets recentOnly to true and filters the view arrays to only recent tickets', () => {
@@ -981,18 +999,18 @@ describe('TicketBoardComponent — recent-only toggle', () => {
 
     component.toggleRecent();
 
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
     expect(component.viewTodo.length).toBe(1);
     expect(component.viewTodo[0].id).toBe(component.todo[0].id);
   });
 
   it('toggling recentOnly a second time restores the full view arrays (same references)', () => {
     component.toggleRecent();
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
 
     component.toggleRecent();
 
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
     expect(component.viewDefinition).toBe(component.definition);
     expect(component.viewTodo).toBe(component.todo);
     expect(component.viewInProgress).toBe(component.inProgress);
@@ -1037,7 +1055,8 @@ describe('TicketBoardComponent — recent-only toggle', () => {
     component.toggleRecent();
     fixture.detectChanges();
 
-    const emptyMessages: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.column-empty');
+    const emptyMessages: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.column-empty');
     expect(emptyMessages.length).toBe(5);
     emptyMessages.forEach((el) => {
       expect(el.textContent).toContain('Keine kürzlich geänderten Tickets');
@@ -1057,8 +1076,8 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
     component: TicketBoardComponent;
   }> {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -1082,7 +1101,7 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
 
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
   });
 
   it('filters the view arrays to match the restored recentOnly value on init', async () => {
@@ -1104,7 +1123,7 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
 
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
   });
 
   it('initializes recentOnly to false when sessionStorage holds a value other than "true"', async () => {
@@ -1113,13 +1132,13 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
 
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
   });
 
   it('toggleRecent() writes "true" to sessionStorage when switching filtering on', async () => {
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
 
     component.toggleRecent();
 
@@ -1130,7 +1149,7 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
     sessionStorage.setItem(STORAGE_KEY, 'true');
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
 
     component.toggleRecent();
 
@@ -1138,23 +1157,27 @@ describe('TicketBoardComponent — recentOnly sessionStorage persistence', () =>
   });
 
   it('does not throw on init and defaults recentOnly to false when sessionStorage.getItem() throws', async () => {
-    spyOn(sessionStorage, 'getItem').and.throwError('Storage disabled');
+    vi.spyOn(sessionStorage, 'getItem').mockImplementation(() => {
+      throw new Error('Storage disabled');
+    });
 
     const { fixture, component } = await createUninitializedComponent();
 
     expect(() => fixture.detectChanges()).not.toThrow();
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
   });
 
   it('toggleRecent() does not throw when sessionStorage.setItem() throws', async () => {
     const { fixture, component } = await createUninitializedComponent();
     fixture.detectChanges();
 
-    spyOn(sessionStorage, 'setItem').and.throwError('Storage disabled');
+    vi.spyOn(sessionStorage, 'setItem').mockImplementation(() => {
+      throw new Error('Storage disabled');
+    });
 
     expect(() => component.toggleRecent()).not.toThrow();
     // The in-memory toggle still happens even though persistence failed silently.
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
   });
 });
 
@@ -1174,12 +1197,12 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
     sessionStorage.removeItem('ticketBoard.recentOnly');
   });
 
-  async function createBoard(
-    authService: { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> },
-  ): Promise<ComponentFixture<TicketBoardComponent>> {
+  async function createBoard(authService: {
+    currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+  }): Promise<ComponentFixture<TicketBoardComponent>> {
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(makeMockBoard()));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(makeMockBoard()));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService, undefined, authService);
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -1215,7 +1238,7 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
   it('still navigates to the ticket detail page when a non-admin clicks a card body (R5.14)', async () => {
     const fixture = await createBoard(makeMockAuthService(regularUser));
     const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    vi.spyOn(router, 'navigate');
 
     const cardBody: HTMLElement | null = fixture.nativeElement.querySelector(
       '#list-TODO .ticket-body-click',
@@ -1230,13 +1253,11 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
   it('keeps a non-admin card drag-disabled even when recentOnly is false (the OR condition)', async () => {
     const fixture = await createBoard(makeMockAuthService(regularUser));
     const component = fixture.componentInstance;
-    expect(component.recentOnly).toBeFalse();
+    expect(component.recentOnly).toBe(false);
 
-    const card: HTMLElement | null = fixture.nativeElement.querySelector(
-      '#list-TODO .ticket-card',
-    );
+    const card: HTMLElement | null = fixture.nativeElement.querySelector('#list-TODO .ticket-card');
     expect(card).toBeTruthy();
-    expect(card!.classList.contains('cdk-drag-disabled')).toBeTrue();
+    expect(card!.classList.contains('cdk-drag-disabled')).toBe(true);
   });
 
   it('keeps an admin card drag-disabled when recentOnly is true (the other half of the OR)', async () => {
@@ -1252,8 +1273,8 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
     };
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(recentBoard));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(recentBoard));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService, undefined, makeMockAuthService(adminUser));
 
     const fixture = TestBed.createComponent(TicketBoardComponent);
@@ -1262,13 +1283,11 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
 
     component.toggleRecent();
     fixture.detectChanges();
-    expect(component.recentOnly).toBeTrue();
+    expect(component.recentOnly).toBe(true);
 
-    const card: HTMLElement | null = fixture.nativeElement.querySelector(
-      '#list-TODO .ticket-card',
-    );
+    const card: HTMLElement | null = fixture.nativeElement.querySelector('#list-TODO .ticket-card');
     expect(card).toBeTruthy();
-    expect(card!.classList.contains('cdk-drag-disabled')).toBeTrue();
+    expect(card!.classList.contains('cdk-drag-disabled')).toBe(true);
   });
 
   it('still renders all five columns, KPI tiles, badges, and comment counts for a non-admin user', async () => {
@@ -1281,8 +1300,8 @@ describe('TicketBoardComponent — role-based visibility (isAdmin)', () => {
     };
 
     const mockService = makeMockTicketService();
-    mockService.getBoard.and.returnValue(of(boardWithComments));
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARY));
+    mockService.getBoard.mockReturnValue(of(boardWithComments));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARY));
     await setupTestBed(mockService, undefined, makeMockAuthService(regularUser));
 
     const fixture = TestBed.createComponent(TicketBoardComponent);

@@ -21,10 +21,7 @@ describe('PersonService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(PersonService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -38,9 +35,7 @@ describe('PersonService', () => {
     it('fires GET to /api/personen with default params', () => {
       service.getAll().subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
       expect(req.request.params.get('page')).toBe('0');
       expect(req.request.params.get('size')).toBe('10');
       expect(req.request.params.get('sort')).toBe('lastName,asc');
@@ -50,29 +45,23 @@ describe('PersonService', () => {
     it('does NOT include abteilungId param when abteilungId is not provided', () => {
       service.getAll(0, 10, 'lastName,asc', '').subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
-      expect(req.request.params.has('abteilungId')).toBeFalse();
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
+      expect(req.request.params.has('abteilungId')).toBe(false);
       req.flush(mockPage);
     });
 
     it('does NOT include abteilungId param when called with only default args', () => {
       service.getAll().subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
-      expect(req.request.params.has('abteilungId')).toBeFalse();
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
+      expect(req.request.params.has('abteilungId')).toBe(false);
       req.flush(mockPage);
     });
 
     it('includes abteilungId=5 in params when abteilungId is 5', () => {
       service.getAll(0, 10, 'lastName,asc', '', 5).subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
       expect(req.request.params.get('abteilungId')).toBe('5');
       req.flush(mockPage);
     });
@@ -80,10 +69,8 @@ describe('PersonService', () => {
     it('includes abteilungId=0 in params when abteilungId is 0 (not undefined)', () => {
       service.getAll(0, 10, 'lastName,asc', '', 0).subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
-      expect(req.request.params.has('abteilungId')).toBeTrue();
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
+      expect(req.request.params.has('abteilungId')).toBe(true);
       expect(req.request.params.get('abteilungId')).toBe('0');
       req.flush(mockPage);
     });
@@ -91,9 +78,7 @@ describe('PersonService', () => {
     it('passes search param to request', () => {
       service.getAll(0, 10, 'lastName,asc', 'Müller').subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/personen' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/personen' && r.method === 'GET');
       expect(req.request.params.get('search')).toBe('Müller');
       req.flush(mockPage);
     });

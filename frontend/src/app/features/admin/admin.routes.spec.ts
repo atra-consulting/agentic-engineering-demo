@@ -30,7 +30,9 @@ describe('ADMIN_ROUTES — guard composition', () => {
     permissions: [],
   };
 
-  let mockAuthService: { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> };
+  let mockAuthService: {
+    currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+  };
   let router: Router;
 
   beforeEach(() => {
@@ -49,7 +51,7 @@ describe('ADMIN_ROUTES — guard composition', () => {
     });
 
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    vi.spyOn(router, 'navigate');
   });
 
   function findRoute(path: string) {
@@ -66,27 +68,26 @@ describe('ADMIN_ROUTES — guard composition', () => {
     if (!guardFn) {
       throw new Error(`Route "${path}" has no canActivate guard to run`);
     }
-    return TestBed.runInInjectionContext(() =>
-      (guardFn as any)(null as any, null as any),
-    ) as boolean | Promise<boolean>;
+    return TestBed.runInInjectionContext(() => (guardFn as any)(null as any, null as any)) as
+      boolean | Promise<boolean>;
   }
 
   describe('routes that still require ROLE_ADMIN', () => {
     it('rejects a ROLE_USER user on "cron" and redirects to /dashboard', () => {
       const result = runFirstGuard('cron');
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
     });
 
     it('rejects a ROLE_USER user on "agent-tasks" and redirects to /dashboard', () => {
       const result = runFirstGuard('agent-tasks');
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
     });
 
     it('rejects a ROLE_USER user on "agent-tasks/:id" and redirects to /dashboard', () => {
       const result = runFirstGuard('agent-tasks/:id');
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
       expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
     });
   });

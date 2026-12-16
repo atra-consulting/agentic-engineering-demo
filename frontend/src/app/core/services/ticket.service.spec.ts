@@ -66,10 +66,7 @@ describe('TicketService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(TicketService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -148,9 +145,7 @@ describe('TicketService', () => {
     it('fires GET to /api/tickets with default params', () => {
       service.getAll().subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
       expect(req.request.params.get('page')).toBe('0');
       expect(req.request.params.get('size')).toBe('20');
       expect(req.request.params.get('sort')).toBe('createdAt,desc');
@@ -160,9 +155,7 @@ describe('TicketService', () => {
     it('passes provided page and size to query params', () => {
       service.getAll(2, 50, 'createdAt,asc').subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
       expect(req.request.params.get('page')).toBe('2');
       expect(req.request.params.get('size')).toBe('50');
       expect(req.request.params.get('sort')).toBe('createdAt,asc');
@@ -172,9 +165,7 @@ describe('TicketService', () => {
     it('adds type filter param when provided', () => {
       service.getAll(0, 20, 'createdAt,desc', { type: 'FEATURE' }).subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
       expect(req.request.params.get('type')).toBe('FEATURE');
       req.flush(MOCK_PAGE);
     });
@@ -182,9 +173,7 @@ describe('TicketService', () => {
     it('adds status filter param when provided', () => {
       service.getAll(0, 20, 'createdAt,desc', { status: 'TODO' }).subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
       expect(req.request.params.get('status')).toBe('TODO');
       req.flush(MOCK_PAGE);
     });
@@ -192,9 +181,7 @@ describe('TicketService', () => {
     it('adds owner filter param when provided', () => {
       service.getAll(0, 20, 'createdAt,desc', { owner: 'AI' }).subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
       expect(req.request.params.get('owner')).toBe('AI');
       req.flush(MOCK_PAGE);
     });
@@ -202,12 +189,10 @@ describe('TicketService', () => {
     it('omits optional filter params when not provided', () => {
       service.getAll().subscribe();
 
-      const req = httpMock.expectOne(
-        (r) => r.url === '/api/tickets' && r.method === 'GET',
-      );
-      expect(req.request.params.has('type')).toBeFalse();
-      expect(req.request.params.has('status')).toBeFalse();
-      expect(req.request.params.has('owner')).toBeFalse();
+      const req = httpMock.expectOne((r) => r.url === '/api/tickets' && r.method === 'GET');
+      expect(req.request.params.has('type')).toBe(false);
+      expect(req.request.params.has('status')).toBe(false);
+      expect(req.request.params.has('owner')).toBe(false);
       req.flush(MOCK_PAGE);
     });
 
@@ -243,9 +228,9 @@ describe('TicketService', () => {
 
     it('emits the created ticket from the server', () => {
       let received: Ticket | undefined;
-      service.create({ type: 'FEATURE', title: 'Test', body: 'Body' }).subscribe(
-        (r) => (received = r),
-      );
+      service
+        .create({ type: 'FEATURE', title: 'Test', body: 'Body' })
+        .subscribe((r) => (received = r));
 
       httpMock.expectOne('/api/tickets').flush(MOCK_TICKET);
 
@@ -423,9 +408,9 @@ describe('TicketService', () => {
 
     it('emits the updated ticket from the server', () => {
       let received: Ticket | undefined;
-      service.addComment(10, { body: 'Antwort', handBackToAi: false }).subscribe(
-        (r) => (received = r),
-      );
+      service
+        .addComment(10, { body: 'Antwort', handBackToAi: false })
+        .subscribe((r) => (received = r));
 
       httpMock.expectOne('/api/tickets/10/comments').flush(MOCK_TICKET);
 

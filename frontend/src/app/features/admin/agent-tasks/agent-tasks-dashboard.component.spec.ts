@@ -1,5 +1,7 @@
-import { TestBed } from '@angular/core/testing';
-import { ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { flushMicrotasks } from '../../../../testing/flush-microtasks';
 import { provideRouter } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -14,13 +16,13 @@ const MOCK_SUMMARIES: AgentTaskSummary[] = [
   { source: 'ERROR_REPORT', openCount: 1, inProgressCount: 0, doneCount: 2, rejectedCount: 2 },
 ];
 
-function makeMockService(): jasmine.SpyObj<AgentTaskService> {
-  return jasmine.createSpyObj<AgentTaskService>('AgentTaskService', [
-    'getSummary',
-    'getAll',
-    'getById',
-    'resetAll',
-  ]);
+function makeMockService(): MockedObject<AgentTaskService> {
+  return mockObject({
+    getSummary: vi.fn().mockName('AgentTaskService.getSummary'),
+    getAll: vi.fn().mockName('AgentTaskService.getAll'),
+    getById: vi.fn().mockName('AgentTaskService.getById'),
+    resetAll: vi.fn().mockName('AgentTaskService.resetAll'),
+  });
 }
 
 function makeRoute(queryParams: Record<string, string> = {}): Partial<ActivatedRoute> {
@@ -30,11 +32,11 @@ function makeRoute(queryParams: Record<string, string> = {}): Partial<ActivatedR
 describe('AgentTasksDashboardComponent — no source (summary view)', () => {
   let fixture: ComponentFixture<AgentTasksDashboardComponent>;
   let component: AgentTasksDashboardComponent;
-  let mockService: jasmine.SpyObj<AgentTaskService>;
+  let mockService: MockedObject<AgentTaskService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARIES));
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARIES));
 
     await TestBed.configureTestingModule({
       imports: [AgentTasksDashboardComponent],
@@ -101,44 +103,46 @@ describe('AgentTasksDashboardComponent — no source (summary view)', () => {
   });
 
   it('renders the reset button "Alle Aufgaben zurücksetzen"', () => {
-    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button.btn-outline-danger');
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      'button.btn-outline-danger',
+    );
     expect(button).toBeTruthy();
     expect(button.textContent?.trim()).toContain('Alle Aufgaben zurücksetzen');
   });
 
-  it('resetAllTasks() calls resetAll() and reloads summary when window.confirm returns true', fakeAsync(() => {
-    mockService.resetAll.and.returnValue(of({ reset: 16 }));
-    mockService.getSummary.calls.reset();
-    spyOn(window, 'confirm').and.returnValue(true);
+  it('resetAllTasks() calls resetAll() and reloads summary when window.confirm returns true', async () => {
+    mockService.resetAll.mockReturnValue(of({ reset: 16 }));
+    mockService.getSummary.mockClear();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     component.resetAllTasks();
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.resetAll).toHaveBeenCalledTimes(1);
     expect(mockService.getSummary).toHaveBeenCalledTimes(1);
-  }));
+  });
 
-  it('resetAllTasks() does NOT call resetAll() when window.confirm returns false', fakeAsync(() => {
-    spyOn(window, 'confirm').and.returnValue(false);
+  it('resetAllTasks() does NOT call resetAll() when window.confirm returns false', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     component.resetAllTasks();
-    tick();
+    await flushMicrotasks();
 
     expect(mockService.resetAll).not.toHaveBeenCalled();
-  }));
+  });
 });
 
 describe('AgentTasksDashboardComponent — with source queryParam (list view)', () => {
   let fixture: ComponentFixture<AgentTasksDashboardComponent>;
   let component: AgentTasksDashboardComponent;
-  let mockService: jasmine.SpyObj<AgentTaskService>;
+  let mockService: MockedObject<AgentTaskService>;
 
   beforeEach(async () => {
     mockService = makeMockService();
     // getSummary is NOT called when activeSource is set (loadSummary only runs when
     // no source param is present), but wire it up defensively to avoid test errors
-    mockService.getSummary.and.returnValue(of(MOCK_SUMMARIES));
-    mockService.getAll.and.returnValue(
+    mockService.getSummary.mockReturnValue(of(MOCK_SUMMARIES));
+    mockService.getAll.mockReturnValue(
       of({
         content: [],
         totalElements: 0,

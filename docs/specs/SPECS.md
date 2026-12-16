@@ -74,7 +74,7 @@ Full-Stack-CRM-Anwendung. Node.js/TypeScript-Backend mit Angular-Frontend.
 | [SPECS-database.md](SPECS-database.md) | Datenbank: Entities, Schema, Spalten, Enums, Foreign Keys, Migrationen |
 | [SPECS-frontend.md](SPECS-frontend.md) | Angular-Frontend: Architektur, Routing, Auth, Guards, Models, Services, Komponenten |
 | [SPECS-ui.md](SPECS-ui.md) | UI & Design-System: Styling, Farben, AG Grid, Layout-Komponenten, Shared Components |
-| [SPECS-testing.md](SPECS-testing.md) | Tests: Playwright-Backend-API-Tests, Jasmine/Karma-Frontend-Unit-Tests, Testmuster |
+| [SPECS-testing.md](SPECS-testing.md) | Tests: Playwright-Backend-API-Tests, Vitest-Frontend-Unit-Tests, Testmuster |
 | [SPECS-infrastructure.md](SPECS-infrastructure.md) | Build, Konfiguration, Datenbank-Engine, Startup, Projektstruktur |
 
 Daneben liegen im selben Ordner zwei **API-Referenz-Dokumente** (Präfix `SPEC-API-`, nicht `SPECS-`): sie beschreiben die Agenten-APIs der fortgeschrittenen Schulung und gehören **nicht** zur Lese-Liste eines Subagenten.

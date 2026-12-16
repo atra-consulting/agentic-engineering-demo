@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing';
-import { ComponentFixture } from '@angular/core/testing';
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, RouterLink } from '@angular/router';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -34,16 +35,16 @@ function makeRoute(id: string): Partial<ActivatedRoute> {
 describe('AgentTaskDetailComponent', () => {
   let fixture: ComponentFixture<AgentTaskDetailComponent>;
   let component: AgentTaskDetailComponent;
-  let mockService: jasmine.SpyObj<AgentTaskService>;
+  let mockService: MockedObject<AgentTaskService>;
 
   beforeEach(async () => {
-    mockService = jasmine.createSpyObj<AgentTaskService>('AgentTaskService', [
-      'getAll',
-      'getById',
-      'getSummary',
-      'resetAll',
-    ]);
-    mockService.getById.and.returnValue(of(MOCK_TASK));
+    mockService = mockObject({
+      getAll: vi.fn().mockName('AgentTaskService.getAll'),
+      getById: vi.fn().mockName('AgentTaskService.getById'),
+      getSummary: vi.fn().mockName('AgentTaskService.getSummary'),
+      resetAll: vi.fn().mockName('AgentTaskService.resetAll'),
+    });
+    mockService.getById.mockReturnValue(of(MOCK_TASK));
 
     await TestBed.configureTestingModule({
       imports: [AgentTaskDetailComponent],
@@ -117,7 +118,7 @@ describe('AgentTaskDetailComponent', () => {
 
   it('renders "—" for null comment when task has no comment', async () => {
     const taskNoComment: AgentTask = { ...MOCK_TASK, comment: null };
-    mockService.getById.and.returnValue(of(taskNoComment));
+    mockService.getById.mockReturnValue(of(taskNoComment));
 
     const fixture2 = TestBed.createComponent(AgentTaskDetailComponent);
     fixture2.detectChanges();
@@ -127,7 +128,7 @@ describe('AgentTaskDetailComponent', () => {
   });
 
   it('shows error message when getById() fails', async () => {
-    mockService.getById.and.returnValue(throwError(() => new Error('Not found')));
+    mockService.getById.mockReturnValue(throwError(() => new Error('Not found')));
 
     const fixture3 = TestBed.createComponent(AgentTaskDetailComponent);
     fixture3.detectChanges();
@@ -147,8 +148,10 @@ describe('AgentTaskDetailComponent — ticket cross-link', () => {
 
   it('renders exactly one link to the ticket detail page when ticketId is set', async () => {
     const linkedTask: AgentTask = { ...MOCK_TASK, ticketId: 99 };
-    const mockService = jasmine.createSpyObj<AgentTaskService>('AgentTaskService', ['getById']);
-    mockService.getById.and.returnValue(of(linkedTask));
+    const mockService = {
+      getById: vi.fn().mockName('AgentTaskService.getById'),
+    };
+    mockService.getById.mockReturnValue(of(linkedTask));
 
     await TestBed.configureTestingModule({
       imports: [AgentTaskDetailComponent],
@@ -175,8 +178,10 @@ describe('AgentTaskDetailComponent — ticket cross-link', () => {
 
   it('renders no ticket link when ticketId is null', async () => {
     // MOCK_TASK.ticketId is null
-    const mockService = jasmine.createSpyObj<AgentTaskService>('AgentTaskService', ['getById']);
-    mockService.getById.and.returnValue(of(MOCK_TASK));
+    const mockService = {
+      getById: vi.fn().mockName('AgentTaskService.getById'),
+    };
+    mockService.getById.mockReturnValue(of(MOCK_TASK));
 
     await TestBed.configureTestingModule({
       imports: [AgentTaskDetailComponent],
@@ -205,8 +210,10 @@ describe('AgentTaskDetailComponent — statusBadgeClass()', () => {
   let component: AgentTaskDetailComponent;
 
   beforeEach(async () => {
-    const mockService = jasmine.createSpyObj<AgentTaskService>('AgentTaskService', ['getById']);
-    mockService.getById.and.returnValue(of(MOCK_TASK));
+    const mockService = {
+      getById: vi.fn().mockName('AgentTaskService.getById'),
+    };
+    mockService.getById.mockReturnValue(of(MOCK_TASK));
 
     await TestBed.configureTestingModule({
       imports: [AgentTaskDetailComponent],

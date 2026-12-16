@@ -1,3 +1,5 @@
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -11,7 +13,7 @@ import { Chance } from '../../../core/models/chance.model';
 describe('ChanceListComponent', () => {
   let fixture: ComponentFixture<ChanceListComponent>;
   let component: ChanceListComponent;
-  let mockChanceService: jasmine.SpyObj<ChanceService>;
+  let mockChanceService: MockedObject<ChanceService>;
   let httpMock: HttpTestingController;
 
   const makeChance = (overrides: Partial<Chance> = {}): Chance => ({
@@ -33,8 +35,10 @@ describe('ChanceListComponent', () => {
   });
 
   beforeEach(async () => {
-    mockChanceService = jasmine.createSpyObj('ChanceService', ['listAll']);
-    mockChanceService.listAll.and.returnValue(of([]));
+    mockChanceService = mockObject({
+      listAll: vi.fn().mockName('ChanceService.listAll'),
+    });
+    mockChanceService.listAll.mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ChanceListComponent],
@@ -81,11 +85,8 @@ describe('ChanceListComponent', () => {
 
   describe('totalWert computation', () => {
     it('should compute totalWert as the sum of wert from all loaded records', () => {
-      const chances = [
-        makeChance({ id: 1, wert: 1000 }),
-        makeChance({ id: 2, wert: 2500 }),
-      ];
-      mockChanceService.listAll.and.returnValue(of(chances));
+      const chances = [makeChance({ id: 1, wert: 1000 }), makeChance({ id: 2, wert: 2500 })];
+      mockChanceService.listAll.mockReturnValue(of(chances));
       fixture.detectChanges();
       expect(component.totalWert).toBe(3500);
     });
@@ -96,14 +97,14 @@ describe('ChanceListComponent', () => {
     });
 
     it('should set totalWert to the single record wert when only one record is returned', () => {
-      mockChanceService.listAll.and.returnValue(of([makeChance({ wert: 750 })]));
+      mockChanceService.listAll.mockReturnValue(of([makeChance({ wert: 750 })]));
       fixture.detectChanges();
       expect(component.totalWert).toBe(750);
     });
 
     it('should set totalRows to the count of loaded records', () => {
       const chances = [makeChance({ id: 1 }), makeChance({ id: 2 }), makeChance({ id: 3 })];
-      mockChanceService.listAll.and.returnValue(of(chances));
+      mockChanceService.listAll.mockReturnValue(of(chances));
       fixture.detectChanges();
       expect(component.totalRows).toBe(3);
     });
@@ -115,7 +116,7 @@ describe('ChanceListComponent', () => {
         makeChance({ id: 1, wert: 2000 }),
         { ...makeChance({ id: 2 }), wert: null as unknown as number },
       ];
-      mockChanceService.listAll.and.returnValue(of(chances));
+      mockChanceService.listAll.mockReturnValue(of(chances));
       fixture.detectChanges();
       expect(component.totalWert).toBe(2000);
     });
@@ -125,7 +126,7 @@ describe('ChanceListComponent', () => {
         makeChance({ id: 1, wert: 1500 }),
         { ...makeChance({ id: 2 }), wert: undefined as unknown as number },
       ];
-      mockChanceService.listAll.and.returnValue(of(chances));
+      mockChanceService.listAll.mockReturnValue(of(chances));
       fixture.detectChanges();
       expect(component.totalWert).toBe(1500);
     });
@@ -135,7 +136,7 @@ describe('ChanceListComponent', () => {
         { ...makeChance({ id: 1 }), wert: null as unknown as number },
         { ...makeChance({ id: 2 }), wert: null as unknown as number },
       ];
-      mockChanceService.listAll.and.returnValue(of(chances));
+      mockChanceService.listAll.mockReturnValue(of(chances));
       fixture.detectChanges();
       expect(component.totalWert).toBe(0);
     });
@@ -143,24 +144,24 @@ describe('ChanceListComponent', () => {
 
   describe('loading state', () => {
     it('should start with loading set to true before ngOnInit runs', () => {
-      expect(component.loading).toBeTrue();
+      expect(component.loading).toBe(true);
     });
 
     it('should set loading to false after service responds with data', () => {
       fixture.detectChanges();
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
     });
 
     it('should set loading to false even when the service returns an error', () => {
-      mockChanceService.listAll.and.returnValue(throwError(() => new Error('network error')));
+      mockChanceService.listAll.mockReturnValue(throwError(() => new Error('network error')));
       fixture.detectChanges();
-      expect(component.loading).toBeFalse();
+      expect(component.loading).toBe(false);
     });
   });
 
   describe('template — Gesamtwert display', () => {
     it('should render the formatted total in a small.text-muted element when records are loaded', () => {
-      mockChanceService.listAll.and.returnValue(of([makeChance({ wert: 1000 })]));
+      mockChanceService.listAll.mockReturnValue(of([makeChance({ wert: 1000 })]));
       fixture.detectChanges();
       fixture.detectChanges();
 

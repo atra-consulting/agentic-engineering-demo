@@ -55,7 +55,9 @@ describe('DEFAULT_DURATIONS — canonical arrays', () => {
   });
 
   it('halbautomatisch works matches the canonical 11-element array', () => {
-    expect(DEFAULT_DURATIONS.halbautomatisch.works).toEqual([0, 5, 10, 11, 5, 10, 11, 5, 11, 30, 22]);
+    expect(DEFAULT_DURATIONS.halbautomatisch.works).toEqual([
+      0, 5, 10, 11, 5, 10, 11, 5, 11, 30, 22,
+    ]);
   });
 
   it('halbautomatisch waits matches the canonical 10-element array', () => {

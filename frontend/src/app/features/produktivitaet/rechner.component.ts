@@ -530,7 +530,12 @@ export class RechnerComponent implements OnInit {
     }
   }
 
-  readonly prozesse = PROZESSE;
+  // Spread nur wegen der Tests (prozesse, prozessAnnahmen, prozessCaption): Steht ein importierter Name direkt als
+  // Wert eines Klassenfelds, ersetzt Vites SSR-Transform (Vitest) ihn durch eine Modul-Konstante `const X = import.X`,
+  // angelegt beim Laden des Moduls. Liegt prozess-defaults in einem geteilten Test-Chunk mit esbuild-Lazy-Init
+  // (__esm), ist der Wert da noch undefined. Ein Ausdruck um den Namen wird normal als Live-Zugriff umgeschrieben.
+  // Produktion ist nicht betroffen.
+  readonly prozesse = [...PROZESSE];
   readonly zeiteinheiten: ZeitEinheit[] = ZEITEINHEITEN;
 
   private readonly BAR_LIMIT_STORAGE_KEY = 'rechner.barLimit';
@@ -586,8 +591,9 @@ export class RechnerComponent implements OnInit {
   });
 
   /** Prozessvergleich card: two "Annahmen" bullets per process + the Agile-mit-KI-only caption. */
-  readonly prozessAnnahmen = PROZESS_ANNAHMEN;
-  readonly prozessCaption = PROZESS_CAPTION;
+  // Spread: siehe Kommentar bei `prozesse`.
+  readonly prozessAnnahmen = { ...PROZESS_ANNAHMEN };
+  readonly prozessCaption = { ...PROZESS_CAPTION };
 
   activeTab = 1;
 

@@ -201,7 +201,7 @@ Jede Zeile: Name, Zweck, Modell. Das Modell steht in der Agent-Datei (`model:`).
 | `be-test-coder` | Schreibt Playwright-API-Tests fürs Backend. | sonnet |
 | `be-test-reviewer` | Prüft Backend-Tests. Abdeckung, Assertions. | sonnet |
 | `be-test-runner` | Führt die Backend-Test-Suite aus. Meldet Pass/Fail. | haiku |
-| `fe-test-coder` | Schreibt Jasmine/Karma-Unit-Tests fürs Frontend. | sonnet |
+| `fe-test-coder` | Schreibt Vitest-Unit-Tests fürs Frontend. | sonnet |
 | `fe-test-reviewer` | Prüft Frontend-Tests. Abdeckung, DI-Setup. | sonnet |
 | `fe-test-runner` | Führt die Frontend-Test-Suite aus. Meldet Pass/Fail. | haiku |
 

@@ -104,7 +104,7 @@ Invoke the existing skill `.claude/skills/plan-and-do/SKILL.md` with the issue *
 
 - PRD decision (Step 5): **skip the PRD** → go straight to the plan (these are small, well-scoped changes).
 - Plan approval / workflow scope (Step 7.5): choose **"Approve, implement, review, and create PR"** (= `full`).
-- Test command (Step 7.1): there is **no heavy test suite to run** here. Use a lightweight build check as the test command — **`cd backend && npx tsc --noEmit`** for backend changes and/or **`cd frontend && npx ng build`** for frontend changes. **Do NOT author or modify automated tests** (Playwright/Jasmine) — that matches this project's standing preference; skip the test-authoring phase.
+- Test command (Step 7.1): there is **no heavy test suite to run** here. Use a lightweight build check as the test command — **`cd backend && npx tsc --noEmit`** for backend changes and/or **`cd frontend && npx ng build`** for frontend changes. **Do NOT author or modify automated tests** (Playwright/Vitest) — that matches this project's standing preference; skip the test-authoring phase.
 - Keep planning files: **yes**.
 - PR target/base: **`main`** (the branch checked out in CI). Put **`Closes #<NUM>`** as the first line of the PR body so the issue links to the PR.
 - Post-completion → Push and PR (PC.2): **"Push and create pull request"**.
