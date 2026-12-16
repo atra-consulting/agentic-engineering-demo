@@ -530,9 +530,11 @@ export class RechnerComponent implements OnInit {
     }
   }
 
-  // Die Felder prozesse, prozessAnnahmen und prozessCaption kopieren die Konstanten bewusst (Spread), statt sie
-  // direkt zuzuweisen: Der Vitest-Runner (Vite-SSR-Transform) friert importierte Bindings in Klassenfeldern beim
-  // Definieren der Klasse ein, und das esbuild-Lazy-Init der geteilten Chunks ist dann noch nicht gelaufen (undefined).
+  // Spread nur wegen der Tests (prozesse, prozessAnnahmen, prozessCaption): Steht ein importierter Name direkt als
+  // Wert eines Klassenfelds, ersetzt Vites SSR-Transform (Vitest) ihn durch eine Modul-Konstante `const X = import.X`,
+  // angelegt beim Laden des Moduls. Liegt prozess-defaults in einem geteilten Test-Chunk mit esbuild-Lazy-Init
+  // (__esm), ist der Wert da noch undefined. Ein Ausdruck um den Namen wird normal als Live-Zugriff umgeschrieben.
+  // Produktion ist nicht betroffen.
   readonly prozesse = [...PROZESSE];
   readonly zeiteinheiten: ZeitEinheit[] = ZEITEINHEITEN;
 
@@ -589,6 +591,7 @@ export class RechnerComponent implements OnInit {
   });
 
   /** Prozessvergleich card: two "Annahmen" bullets per process + the Agile-mit-KI-only caption. */
+  // Spread: siehe Kommentar bei `prozesse`.
   readonly prozessAnnahmen = { ...PROZESS_ANNAHMEN };
   readonly prozessCaption = { ...PROZESS_CAPTION };
 
