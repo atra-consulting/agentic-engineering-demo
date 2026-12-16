@@ -157,8 +157,8 @@ describe('computePieSlices', () => {
     });
 
     it('is not empty and not a full circle', () => {
-      expect(result.isEmpty).toBeFalse();
-      expect(result.isFullCircle).toBeFalse();
+      expect(result.isEmpty).toBe(false);
+      expect(result.isFullCircle).toBe(false);
     });
 
     it('gives every slice a non-empty SVG path', () => {
@@ -188,8 +188,8 @@ describe('computePieSlices', () => {
     });
 
     it('is not empty and not a full circle', () => {
-      expect(result.isEmpty).toBeFalse();
-      expect(result.isFullCircle).toBeFalse();
+      expect(result.isEmpty).toBe(false);
+      expect(result.isFullCircle).toBe(false);
     });
 
     it('gives every slice a non-empty SVG path', () => {
@@ -209,11 +209,11 @@ describe('computePieSlices', () => {
     );
 
     it('sets isEmpty to true', () => {
-      expect(result.isEmpty).toBeTrue();
+      expect(result.isEmpty).toBe(true);
     });
 
     it('is not a full circle', () => {
-      expect(result.isFullCircle).toBeFalse();
+      expect(result.isFullCircle).toBe(false);
     });
 
     it('gives every slice an empty path (caller renders a grey circle instead)', () => {
@@ -233,11 +233,11 @@ describe('computePieSlices', () => {
     );
 
     it('sets isFullCircle to true', () => {
-      expect(result.isFullCircle).toBeTrue();
+      expect(result.isFullCircle).toBe(true);
     });
 
     it('is not empty', () => {
-      expect(result.isEmpty).toBeFalse();
+      expect(result.isEmpty).toBe(false);
     });
 
     it('reports the sole 100% slice color as fullCircleColor', () => {

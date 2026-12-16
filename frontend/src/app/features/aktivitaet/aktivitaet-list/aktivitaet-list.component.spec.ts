@@ -1,4 +1,7 @@
-import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../../testing/mock-object';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { flushMicrotasks } from '../../../../testing/flush-microtasks';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -10,7 +13,7 @@ import { Aktivitaet } from '../../../core/models/aktivitaet.model';
 describe('AktivitaetListComponent', () => {
   let fixture: ComponentFixture<AktivitaetListComponent>;
   let component: AktivitaetListComponent;
-  let mockAktivitaetService: jasmine.SpyObj<AktivitaetService>;
+  let mockAktivitaetService: MockedObject<AktivitaetService>;
   let httpMock: HttpTestingController;
 
   const sampleAktivitaeten: Aktivitaet[] = [
@@ -41,8 +44,10 @@ describe('AktivitaetListComponent', () => {
   ];
 
   beforeEach(async () => {
-    mockAktivitaetService = jasmine.createSpyObj('AktivitaetService', ['listAll']);
-    mockAktivitaetService.listAll.and.returnValue(of([]));
+    mockAktivitaetService = mockObject({
+      listAll: vi.fn().mockName('AktivitaetService.listAll'),
+    });
+    mockAktivitaetService.listAll.mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [AktivitaetListComponent],
@@ -80,49 +85,49 @@ describe('AktivitaetListComponent', () => {
   });
 
   it('should start with loading set to true before ngOnInit runs', () => {
-    expect(component.loading).toBeTrue();
+    expect(component.loading).toBe(true);
   });
 
-  it('should set loading to false after service responds', fakeAsync(() => {
+  it('should set loading to false after service responds', async () => {
     fixture.detectChanges();
-    tick();
-    expect(component.loading).toBeFalse();
-  }));
+    await flushMicrotasks();
+    expect(component.loading).toBe(false);
+  });
 
-  it('should populate rowData with data returned by the service', fakeAsync(() => {
-    mockAktivitaetService.listAll.and.returnValue(of(sampleAktivitaeten));
+  it('should populate rowData with data returned by the service', async () => {
+    mockAktivitaetService.listAll.mockReturnValue(of(sampleAktivitaeten));
     fixture.detectChanges();
-    tick();
+    await flushMicrotasks();
     expect(component.rowData).toEqual(sampleAktivitaeten);
-  }));
+  });
 
-  it('should show loading spinner while service is pending', fakeAsync(() => {
+  it('should show loading spinner while service is pending', async () => {
     const subject = new Subject<Aktivitaet[]>();
-    mockAktivitaetService.listAll.and.returnValue(subject.asObservable());
+    mockAktivitaetService.listAll.mockReturnValue(subject.asObservable());
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-loading-spinner')).not.toBeNull();
     subject.next([]);
     subject.complete();
-    tick();
+    await flushMicrotasks();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-loading-spinner')).toBeNull();
-  }));
+  });
 
-  it('should hide spinner and show grid after data loads', fakeAsync(() => {
-    mockAktivitaetService.listAll.and.returnValue(of(sampleAktivitaeten));
+  it('should hide spinner and show grid after data loads', async () => {
+    mockAktivitaetService.listAll.mockReturnValue(of(sampleAktivitaeten));
     fixture.detectChanges();
-    tick();
+    await flushMicrotasks();
     fixture.detectChanges();
     const spinner = fixture.nativeElement.querySelector('app-loading-spinner');
     expect(spinner).toBeNull();
     const grid = fixture.nativeElement.querySelector('ag-grid-angular');
     expect(grid).not.toBeNull();
-  }));
+  });
 
-  it('should set loading to false even when service returns an error', fakeAsync(() => {
-    mockAktivitaetService.listAll.and.returnValue(throwError(() => new Error('fail')));
+  it('should set loading to false even when service returns an error', async () => {
+    mockAktivitaetService.listAll.mockReturnValue(throwError(() => new Error('fail')));
     fixture.detectChanges();
-    tick();
-    expect(component.loading).toBeFalse();
-  }));
+    await flushMicrotasks();
+    expect(component.loading).toBe(false);
+  });
 });

@@ -73,30 +73,30 @@ describe('maxWertFuerEinheit', () => {
 describe('durationValidatorsFor', () => {
   it('rejects a value above the unit-scale max', () => {
     const ctrl = new FormControl(1000, durationValidatorsFor('Tage'));
-    expect(ctrl.invalid).toBeTrue();
+    expect(ctrl.invalid).toBe(true);
     expect(ctrl.errors?.['max']).toBeTruthy();
   });
 
   it('accepts a value at the unit-scale max', () => {
     const ctrl = new FormControl(999, durationValidatorsFor('Tage'));
-    expect(ctrl.valid).toBeTrue();
+    expect(ctrl.valid).toBe(true);
   });
 
   it('rejects a negative value', () => {
     const ctrl = new FormControl(-1, durationValidatorsFor('Minuten'));
-    expect(ctrl.invalid).toBeTrue();
+    expect(ctrl.invalid).toBe(true);
     expect(ctrl.errors?.['min']).toBeTruthy();
   });
 
   it('rejects a missing (null) value as required', () => {
     const ctrl = new FormControl(null, durationValidatorsFor('Minuten'));
-    expect(ctrl.invalid).toBeTrue();
+    expect(ctrl.invalid).toBe(true);
     expect(ctrl.errors?.['required']).toBeTruthy();
   });
 
   it('a Minuten-scale max (479520) accepts a large value that a Tage-scale max (999) would reject', () => {
     const ctrl = new FormControl(5000, durationValidatorsFor('Minuten'));
-    expect(ctrl.valid).toBeTrue();
+    expect(ctrl.valid).toBe(true);
   });
 });
 

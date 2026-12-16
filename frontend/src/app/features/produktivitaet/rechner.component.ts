@@ -530,7 +530,10 @@ export class RechnerComponent implements OnInit {
     }
   }
 
-  readonly prozesse = PROZESSE;
+  // Die Felder prozesse, prozessAnnahmen und prozessCaption kopieren die Konstanten bewusst (Spread), statt sie
+  // direkt zuzuweisen: Der Vitest-Runner (Vite-SSR-Transform) friert importierte Bindings in Klassenfeldern beim
+  // Definieren der Klasse ein, und das esbuild-Lazy-Init der geteilten Chunks ist dann noch nicht gelaufen (undefined).
+  readonly prozesse = [...PROZESSE];
   readonly zeiteinheiten: ZeitEinheit[] = ZEITEINHEITEN;
 
   private readonly BAR_LIMIT_STORAGE_KEY = 'rechner.barLimit';
@@ -586,8 +589,8 @@ export class RechnerComponent implements OnInit {
   });
 
   /** Prozessvergleich card: two "Annahmen" bullets per process + the Agile-mit-KI-only caption. */
-  readonly prozessAnnahmen = PROZESS_ANNAHMEN;
-  readonly prozessCaption = PROZESS_CAPTION;
+  readonly prozessAnnahmen = { ...PROZESS_ANNAHMEN };
+  readonly prozessCaption = { ...PROZESS_CAPTION };
 
   activeTab = 1;
 

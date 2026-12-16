@@ -28,7 +28,9 @@ describe('roleGuard', () => {
     permissions: [],
   };
 
-  let mockAuthService: { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> };
+  let mockAuthService: {
+    currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+  };
   let router: Router;
 
   beforeEach(() => {
@@ -47,41 +49,40 @@ describe('roleGuard', () => {
     });
 
     router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+    vi.spyOn(router, 'navigate');
   });
 
   function runGuard(...requiredRoles: string[]): boolean | Promise<boolean> {
     const guardFn = roleGuard(...requiredRoles);
-    return TestBed.runInInjectionContext(() =>
-      guardFn(null as any, null as any),
-    ) as boolean | Promise<boolean>;
+    return TestBed.runInInjectionContext(() => guardFn(null as any, null as any)) as
+      boolean | Promise<boolean>;
   }
 
   it('returns true when currentUser has the required role', () => {
     mockAuthService.currentUser.set(adminUser);
     const result = runGuard('ROLE_ADMIN');
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('returns false and navigates to /dashboard when user lacks the required role', () => {
     mockAuthService.currentUser.set(regularUser);
     const result = runGuard('ROLE_ADMIN');
-    expect(result).toBeFalse();
+    expect(result).toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 
   it('returns false and navigates to /dashboard when currentUser is null', () => {
     mockAuthService.currentUser.set(null);
     const result = runGuard('ROLE_ADMIN');
-    expect(result).toBeFalse();
+    expect(result).toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 
   it('returns true when currentUser has ANY of multiple required roles', () => {
     mockAuthService.currentUser.set(regularUser);
     const result = runGuard('ROLE_ADMIN', 'ROLE_USER');
-    expect(result).toBeTrue();
+    expect(result).toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });

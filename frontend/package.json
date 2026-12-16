@@ -51,15 +51,10 @@
     "@angular/build": "^21.2.30",
     "@angular/cli": "^21.2.30",
     "@angular/compiler-cli": "^21.2.26",
-    "@types/jasmine": "~5.1.0",
     "@types/qrcode": "^1.5.6",
-    "jasmine-core": "~5.9.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.9.2"
+    "jsdom": "^31.3.0",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.12"
   },
   "//overrides": "Nur fuer Sicherheitsluecken, die kein Update des Elternpakets schliesst. Die Eltern sind Teile von @angular/cli 21 bzw. @angular/build 21 (tar, glob, minimatch, css-what ueber node-gyp, pacote, cacache, ignore-walk, @tufjs/models, beasties, css-select); npm audit nennt als Behebung @angular/cli 22.3.1, also einen Major-Sprung. Entfernen, sobald auf Angular 22 aktualisiert ist (dann ziehen die Eltern die gepatchten Versionen selbst).",
   "overrides": {

@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { ComponentFixture } from '@angular/core/testing';
+import type { Mock } from 'vitest';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { provideRouter, RouterLink } from '@angular/router';
@@ -32,8 +32,13 @@ describe('SidebarComponent', () => {
 
   let fixture: ComponentFixture<SidebarComponent>;
   let component: SidebarComponent;
-  let mockAuthService: { currentUser: ReturnType<typeof signal<BenutzerInfo | null>> };
-  let mockLayoutService: { collapsed: ReturnType<typeof signal<boolean>>; toggleSidebar: jasmine.Spy };
+  let mockAuthService: {
+    currentUser: ReturnType<typeof signal<BenutzerInfo | null>>;
+  };
+  let mockLayoutService: {
+    collapsed: ReturnType<typeof signal<boolean>>;
+    toggleSidebar: Mock;
+  };
 
   beforeEach(async () => {
     const userSignal = signal<BenutzerInfo | null>(null);
@@ -45,7 +50,7 @@ describe('SidebarComponent', () => {
 
     mockLayoutService = {
       collapsed: collapsedSignal,
-      toggleSidebar: jasmine.createSpy('toggleSidebar'),
+      toggleSidebar: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -126,7 +131,7 @@ describe('SidebarComponent', () => {
     expect(linkDebugEl).toBeTruthy();
     const anchor = linkDebugEl.nativeElement as HTMLAnchorElement;
     expect(anchor.getAttribute('href')).toBe('/feedback');
-    expect((anchor.textContent as string)).toContain('Trainings-Feedback');
+    expect(anchor.textContent as string).toContain('Trainings-Feedback');
   });
 
   it('shows "Tickets" for a USER-role user (no requiredRole gate on that item)', () => {

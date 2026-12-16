@@ -15,14 +15,14 @@ describe('LayoutService', () => {
   });
 
   it('should have default collapsed state as false', () => {
-    expect(service.collapsed()).toBeFalse();
+    expect(service.collapsed()).toBe(false);
   });
 
   it('should toggle collapsed state', () => {
     service.toggleSidebar();
-    expect(service.collapsed()).toBeTrue();
+    expect(service.collapsed()).toBe(true);
     service.toggleSidebar();
-    expect(service.collapsed()).toBeFalse();
+    expect(service.collapsed()).toBe(false);
   });
 
   it('should load initial state from localStorage', () => {
@@ -31,7 +31,7 @@ describe('LayoutService', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({});
     const newService = TestBed.inject(LayoutService);
-    expect(newService.collapsed()).toBeTrue();
+    expect(newService.collapsed()).toBe(true);
   });
 
   it('should persist state to localStorage when toggled', () => {

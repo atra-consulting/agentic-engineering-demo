@@ -42,10 +42,7 @@ describe('SzenarioService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
     service = TestBed.inject(SzenarioService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -76,14 +73,13 @@ describe('SzenarioService', () => {
     it('propagates a 500 error to the subscriber error callback', () => {
       let caughtError: unknown;
       service.list().subscribe({
-        next: () => fail('expected an error, not a value'),
+        next: () => expect.unreachable('expected an error, not a value'),
         error: (err: unknown) => (caughtError = err),
       });
 
-      httpMock.expectOne('/api/szenarien').flush(
-        { message: 'Internal Server Error' },
-        { status: 500, statusText: 'Server Error' },
-      );
+      httpMock
+        .expectOne('/api/szenarien')
+        .flush({ message: 'Internal Server Error' }, { status: 500, statusText: 'Server Error' });
 
       expect(caughtError).toBeTruthy();
     });
@@ -205,7 +201,7 @@ describe('SzenarioService', () => {
 
       httpMock.expectOne('/api/szenarien/1').flush(null);
 
-      expect(completed).toBeTrue();
+      expect(completed).toBe(true);
     });
   });
 });

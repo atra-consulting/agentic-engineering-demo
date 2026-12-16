@@ -1,3 +1,5 @@
+import type { MockedObject } from 'vitest';
+import { mockObject } from '../../../testing/mock-object';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -19,35 +21,35 @@ import {
 
 // ─── Test-data factories ───────────────────────────────────────────────────
 
-function makeMockNotification(): jasmine.SpyObj<NotificationService> {
-  return jasmine.createSpyObj<NotificationService>('NotificationService', [
-    'success',
-    'error',
-    'info',
-    'warning',
-  ]);
+function makeMockNotification(): MockedObject<NotificationService> {
+  return mockObject({
+    success: vi.fn().mockName('NotificationService.success'),
+    error: vi.fn().mockName('NotificationService.error'),
+    info: vi.fn().mockName('NotificationService.info'),
+    warning: vi.fn().mockName('NotificationService.warning'),
+  });
 }
 
 // A minimal NgbModal stub — nothing under test opens the confirm dialog.
 function makeModalStub(): Partial<NgbModal> {
   return {
-    open: jasmine.createSpy('open').and.returnValue({
+    open: vi.fn().mockReturnValue({
       componentInstance: {},
       result: Promise.resolve(undefined),
     }),
   } as Partial<NgbModal>;
 }
 
-function makeMockSzenarioService(list: Szenario[] = []): jasmine.SpyObj<SzenarioService> {
-  const spy = jasmine.createSpyObj<SzenarioService>('SzenarioService', [
-    'list',
-    'getById',
-    'create',
-    'update',
-    'delete',
-  ]);
-  spy.list.and.returnValue(of(list));
-  return spy;
+function makeMockSzenarioService(list: Szenario[] = []): MockedObject<SzenarioService> {
+  const spy = {
+    list: vi.fn().mockName('SzenarioService.list'),
+    getById: vi.fn().mockName('SzenarioService.getById'),
+    create: vi.fn().mockName('SzenarioService.create'),
+    update: vi.fn().mockName('SzenarioService.update'),
+    delete: vi.fn().mockName('SzenarioService.delete'),
+  };
+  spy.list.mockReturnValue(of(list));
+  return mockObject<SzenarioService>(spy);
 }
 
 /** Builds a ProzessDauer with distinct, easily-asserted fill values (never matching DEFAULT_DURATIONS). */
@@ -99,7 +101,7 @@ function stepControls(component: RechnerComponent, key: ProzessKey, index: numbe
 describe('RechnerComponent', () => {
   let fixture: ComponentFixture<RechnerComponent>;
   let component: RechnerComponent;
-  let mockSzenarioService: jasmine.SpyObj<SzenarioService>;
+  let mockSzenarioService: MockedObject<SzenarioService>;
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
@@ -198,10 +200,10 @@ describe('RechnerComponent', () => {
 
       unit.setValue('Tage');
       value.setValue(1000);
-      expect(value.invalid).toBeTrue();
+      expect(value.invalid).toBe(true);
 
       value.setValue(999);
-      expect(value.valid).toBeTrue();
+      expect(value.valid).toBe(true);
     });
 
     it('applies the wait-step unit handler the same way as the work-step handler', () => {
@@ -253,7 +255,7 @@ describe('RechnerComponent', () => {
 
       expect(unit.value).toBe('Minuten');
       expect(value.value).toBe(5000);
-      expect(value.valid).toBeTrue();
+      expect(value.valid).toBe(true);
     });
   });
 
@@ -412,13 +414,13 @@ describe('RechnerComponent', () => {
   describe('getPieBSlices()', () => {
     it('returns an empty result for halbautomatisch (index 2, no Pie B on KI-only tabs)', () => {
       const result = component.getPieBSlices(2);
-      expect(result.isEmpty).toBeTrue();
+      expect(result.isEmpty).toBe(true);
       expect(result.slices).toEqual([]);
     });
 
     it('returns an empty result for vollautomatisch (index 3, no Pie B on KI-only tabs)', () => {
       const result = component.getPieBSlices(3);
-      expect(result.isEmpty).toBeTrue();
+      expect(result.isEmpty).toBe(true);
       expect(result.slices).toEqual([]);
     });
 
@@ -426,7 +428,7 @@ describe('RechnerComponent', () => {
       const result = component.getPieBSlices(0);
       const split = component.getRollenSplit(0);
 
-      expect(result.isEmpty).toBeFalse();
+      expect(result.isEmpty).toBe(false);
       expect(result.slices.length).toBe(3);
       expect(result.slices.find((s) => s.key === 'ba')?.value).toBe(split!.ba);
       expect(result.slices.find((s) => s.key === 'dev')?.value).toBe(split!.dev);
@@ -437,7 +439,7 @@ describe('RechnerComponent', () => {
       const result = component.getPieBSlices(1);
       const split = component.getRollenSplit(1);
 
-      expect(result.isEmpty).toBeFalse();
+      expect(result.isEmpty).toBe(false);
       expect(result.slices.length).toBe(3);
       expect(result.slices.find((s) => s.key === 'ba')?.value).toBe(split!.ba);
       expect(result.slices.find((s) => s.key === 'dev')?.value).toBe(split!.dev);
@@ -479,13 +481,15 @@ describe('RechnerComponent', () => {
 
   describe('neuSpeichern()', () => {
     it('calls SzenarioService.create() with a payload carrying all 4 process fields, including agileKiSteps', () => {
-      mockSzenarioService.create.and.returnValue(of(makeFullSzenario({ id: 42, name: 'Mein Szenario' })));
+      mockSzenarioService.create.mockReturnValue(
+        of(makeFullSzenario({ id: 42, name: 'Mein Szenario' })),
+      );
       component.nameInput = 'Mein Szenario';
 
       component.neuSpeichern();
 
       expect(mockSzenarioService.create).toHaveBeenCalledTimes(1);
-      const payload = mockSzenarioService.create.calls.mostRecent().args[0] as SzenarioCreate;
+      const payload = vi.mocked(mockSzenarioService.create).mock.lastCall?.[0] as SzenarioCreate;
 
       expect(payload.name).toBe('Mein Szenario');
       expect(payload.humanSteps.works.length).toBe(19);
@@ -503,7 +507,7 @@ describe('RechnerComponent', () => {
     });
 
     it('sets nameError when create() fails with a fieldErrors.name validation error', () => {
-      mockSzenarioService.create.and.returnValue(
+      mockSzenarioService.create.mockReturnValue(
         throwError(() => ({ error: { fieldErrors: { name: 'Name bereits vergeben.' } } })),
       );
       component.nameInput = 'Duplikat';
@@ -564,7 +568,8 @@ describe('RechnerComponent', () => {
         freshFixture.componentInstance.setViewMode('flussdiagramm');
         freshFixture.detectChanges();
 
-        const boxes: NodeListOf<HTMLElement> = freshFixture.nativeElement.querySelectorAll('.flow-box');
+        const boxes: NodeListOf<HTMLElement> =
+          freshFixture.nativeElement.querySelectorAll('.flow-box');
         expect(boxes.length).toBe(PROZESSE[i].stepCount);
         boxes.forEach((box) => {
           expect((box.getAttribute('aria-label') ?? '').trim().length).toBeGreaterThan(0);
@@ -582,15 +587,16 @@ describe('RechnerComponent', () => {
 
       rows.forEach((row, i) => {
         const key = PROZESSE[i].key;
-        const bullets = Array.from(row.querySelectorAll('.cmp-annahmen-list li')).map(
-          (li) => li.textContent?.trim(),
+        const bullets = Array.from(row.querySelectorAll('.cmp-annahmen-list li')).map((li) =>
+          li.textContent?.trim(),
         );
         expect(bullets).toEqual(PROZESS_ANNAHMEN[key]);
       });
     });
 
     it('renders one caption per process, matching PROZESS_CAPTION', () => {
-      const captions: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.cmp-caption');
+      const captions: NodeListOf<HTMLElement> =
+        fixture.nativeElement.querySelectorAll('.cmp-caption');
       expect(captions.length).toBe(4);
 
       const rows: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.cmp-row');
@@ -608,10 +614,10 @@ describe('RechnerComponent', () => {
   describe('Prozessvergleich bar filter', () => {
     it('defaults barLimit() to 0, with all four bars visible', () => {
       expect(component.barLimit()).toBe(0);
-      expect(component.isBarVisible(0)).toBeTrue();
-      expect(component.isBarVisible(1)).toBeTrue();
-      expect(component.isBarVisible(2)).toBeTrue();
-      expect(component.isBarVisible(3)).toBeTrue();
+      expect(component.isBarVisible(0)).toBe(true);
+      expect(component.isBarVisible(1)).toBe(true);
+      expect(component.isBarVisible(2)).toBe(true);
+      expect(component.isBarVisible(3)).toBe(true);
     });
 
     it('cycleBarLimit() steps 0 → 1 → 2 → 3 → 0', () => {
@@ -633,10 +639,10 @@ describe('RechnerComponent', () => {
     it('at barLimit 2, only bars 0 and 1 are visible', () => {
       component.barLimit.set(2);
 
-      expect(component.isBarVisible(0)).toBeTrue();
-      expect(component.isBarVisible(1)).toBeTrue();
-      expect(component.isBarVisible(2)).toBeFalse();
-      expect(component.isBarVisible(3)).toBeFalse();
+      expect(component.isBarVisible(0)).toBe(true);
+      expect(component.isBarVisible(1)).toBe(true);
+      expect(component.isBarVisible(2)).toBe(false);
+      expect(component.isBarVisible(3)).toBe(false);
     });
 
     it('barLimitLabel() returns the right label for each of the four states', () => {
@@ -662,7 +668,9 @@ describe('RechnerComponent', () => {
     });
 
     it('clicking the filter button cycles to "Nur Prozess 1" and shows exactly one .cmp-row', () => {
-      const button: HTMLButtonElement = fixture.nativeElement.querySelector('#prozessvergleich button');
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+        '#prozessvergleich button',
+      );
       expect(button).toBeTruthy();
       expect(button.textContent?.trim()).toBe('Alle Prozesse');
 
@@ -679,7 +687,7 @@ describe('RechnerComponent', () => {
       component.revealProcess(2); // select process index 2 (hidden)
       expect(component.barLimit()).toBe(3);
       expect(component.barLimitLabel()).toBe('Prozesse 1–3');
-      expect(component.isBarVisible(2)).toBeTrue();
+      expect(component.isBarVisible(2)).toBe(true);
     });
 
     it('revealProcess() shows all bars (barLimit 0) when the last process is selected', () => {
@@ -703,9 +711,13 @@ describe('RechnerComponent', () => {
 
     it('onNavChange() reveals the newly selected process bar', () => {
       component.barLimit.set(1); // only process 0 visible
-      component.onNavChange({ activeId: 1, nextId: 3, preventDefault: () => {} } as NgbNavChangeEvent);
+      component.onNavChange({
+        activeId: 1,
+        nextId: 3,
+        preventDefault: () => {},
+      } as NgbNavChangeEvent);
       expect(component.barLimit()).toBe(3); // process index 2 revealed
-      expect(component.isBarVisible(2)).toBeTrue();
+      expect(component.isBarVisible(2)).toBe(true);
     });
   });
 
@@ -754,7 +766,9 @@ describe('RechnerComponent', () => {
     it('does not throw and defaults barLimit() to 0 when sessionStorage.getItem() throws', () => {
       // barLimit is hydrated via a field initializer (readBarLimit()), so the spy
       // must be in place BEFORE the component is constructed.
-      spyOn(sessionStorage, 'getItem').and.throwError('Storage disabled');
+      vi.spyOn(sessionStorage, 'getItem').mockImplementation(() => {
+        throw new Error('Storage disabled');
+      });
 
       let freshComponent!: RechnerComponent;
       expect(() => {
@@ -765,7 +779,9 @@ describe('RechnerComponent', () => {
     });
 
     it('does not throw when sessionStorage.setItem() throws', () => {
-      spyOn(sessionStorage, 'setItem').and.throwError('Storage disabled');
+      vi.spyOn(sessionStorage, 'setItem').mockImplementation(() => {
+        throw new Error('Storage disabled');
+      });
 
       expect(() => {
         component.cycleBarLimit();
