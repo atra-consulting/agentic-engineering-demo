@@ -48,7 +48,7 @@
     "zone.js": "~0.15.0"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.30",
+    "@angular/build": "^22.3.2",
     "@angular/cli": "^21.2.30",
     "@angular/compiler-cli": "^21.2.26",
     "@types/qrcode": "^1.5.6",
